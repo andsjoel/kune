@@ -1,18 +1,64 @@
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
-import { applicationDefault, getApps, initializeApp } from 'firebase-admin/app'
+import {
+  applicationDefault,
+  cert,
+  getApps,
+  initializeApp,
+} from 'firebase-admin/app'
 import { getAuth } from 'firebase-admin/auth'
 import { Firestore } from '@google-cloud/firestore'
 import { GoogleAuth, UserRefreshClient } from 'google-auth-library'
+import { z } from 'zod'
+
+const serviceAccount = z.object({
+  project_id: z.string(),
+  client_email: z.email(),
+  private_key: z.string().min(1),
+})
 
 export function connectMemberFirebase(env: Record<string, string | undefined>) {
   const projectId = env.KUNE_FIREBASE_PROJECT
   if (!projectId)
     throw new Error('Configure KUNE_FIREBASE_PROJECT no servidor.')
   const path = env.KUNE_FIREBASE_CLI_LIB
+  const credentials = env.KUNE_FIREBASE_SERVICE_ACCOUNT_JSON
   const index = Number(env.KUNE_FIREBASE_CLI_ACCOUNT_INDEX ?? '0')
-  const appName = 'kune-members-' + projectId + '-' + (path ? index : 'adc')
+  const appName =
+    'kune-members-' +
+    projectId +
+    '-' +
+    (credentials ? 'service-account' : path ? index : 'adc')
   const existing = getApps().find((app) => app.name === appName)
+  if (credentials) {
+    const key = serviceAccount.parse(JSON.parse(credentials))
+    if (key.project_id !== projectId)
+      throw new Error('A conta de serviço pertence a outro projeto.')
+    const app =
+      existing ??
+      initializeApp(
+        {
+          projectId,
+          credential: cert({
+            projectId,
+            clientEmail: key.client_email,
+            privateKey: key.private_key,
+          }),
+        },
+        appName,
+      )
+    return {
+      auth: getAuth(app),
+      db: new Firestore({
+        projectId,
+        preferRest: true,
+        credentials: {
+          client_email: key.client_email,
+          private_key: key.private_key,
+        },
+      }),
+    }
+  }
   if (!path) {
     const app =
       existing ??

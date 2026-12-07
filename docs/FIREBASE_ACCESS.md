@@ -1,5 +1,9 @@
 # Configurar o acesso no Firebase
 
+## Produção na Vercel
+
+Em **Settings → Environment Variables**, configure as seis variáveis `VITE_FIREBASE_*` de `.env.example` com a configuração web do projeto. Configure também `KUNE_FIREBASE_PROJECT=kune-casa` e `KUNE_FIREBASE_SERVICE_ACCOUNT_JSON` com o JSON da conta de serviço em uma variável sensível do servidor. A conta de serviço precisa acessar Authentication e Firestore. Faça um novo deployment após salvar as variáveis. O arquivo `vercel.json` configura as rotas do app e a função `/api/house-members`.
+
 ## Ativar o projeto
 
 No projeto `kune-casa`, abra Authentication, clique em **Vamos começar** e ative **E-mail/senha**. Mantenha a política de senha compatível com seis dígitos. Em Firestore Database, crie o banco padrão em modo de produção se ele ainda não existir. Publique as regras do arquivo `firestore.rules` na aba **Regras**. Com a CLI autenticada, a alternativa é `firebase deploy --only firestore:rules --project kune-casa`.

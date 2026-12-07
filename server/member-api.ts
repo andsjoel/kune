@@ -61,6 +61,18 @@ const actionSchema = z.enum([
   'activate',
 ])
 async function readJson(request: IncomingMessage) {
+  const parsed = (request as IncomingMessage & { body?: unknown }).body
+  if (parsed !== undefined) {
+    const body = typeof parsed === 'string' ? parsed : JSON.stringify(parsed)
+    if (Buffer.byteLength(body) > 8192)
+      throw new AccessError(413, 'Dados acima do limite.')
+    if (typeof parsed !== 'string') return parsed
+    try {
+      return JSON.parse(parsed) as unknown
+    } catch {
+      throw new AccessError(400, 'Dados inválidos.')
+    }
+  }
   let size = 0
   const parts: Buffer[] = []
   for await (const chunk of request) {
@@ -81,7 +93,7 @@ function send(response: ServerResponse, status: number, payload: unknown) {
   response.setHeader('Cache-Control', 'no-store')
   response.end(JSON.stringify(payload))
 }
-export function memberApi(env: Record<string, string | undefined>): Plugin {
+export function createMemberHandler(env: Record<string, string | undefined>) {
   let service: MemberService | undefined
   let bills: ReturnType<typeof billRepository> | undefined
   let shopping: ReturnType<typeof shoppingRepository> | undefined
@@ -318,6 +330,11 @@ export function memberApi(env: Record<string, string | undefined>): Plugin {
       }
     }
   }
+  return handle
+}
+
+export function memberApi(env: Record<string, string | undefined>): Plugin {
+  const handle = createMemberHandler(env)
   const configure = (server: Pick<ViteDevServer, 'middlewares'>) => {
     server.middlewares.use('/api/house-members', (request, response) => {
       void handle(request, response)

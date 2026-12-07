@@ -1,5 +1,9 @@
 # Changelog
 
+## Hospedagem
+
+- A configuração da Vercel inclui rotas diretas da SPA e a API de moradores com credencial Firebase de servidor.
+
 ## Compras
 
 - Os ajustes do carrinho abrem e fecham com uma transição e recolhem ao tocar fora.

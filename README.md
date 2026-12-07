@@ -4,6 +4,8 @@
 
 Kune significa “juntos” em esperanto. O aplicativo ajuda famílias e amigos que compartilham uma casa a organizar tarefas, despesas, compras e a convivência.
 
+Para publicar na Vercel, configure as variáveis de produção conforme [Acesso ao Firebase](docs/FIREBASE_ACCESS.md).
+
 Em Compras, Lista, Mercado e Despensa têm filtros por categoria. Mercado sincroniza o carrinho e calcula o total. A Despensa permite sinalizar itens para reposição e consultar o histórico. A busca usa o catálogo interno em português. No preço do carrinho, digite 299 para informar R$ 2,99.
 
 Ao adicionar um item pela busca, Compras rola até ele. No Mercado, o preço recebe o foco.
