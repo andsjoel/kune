@@ -8,13 +8,18 @@ import { MemberAvatar } from '@/components/common/MemberAvatar'
 import { PageTitleSlot } from '@/components/common/page-title-slot'
 import { useSession } from '@/features/auth/session-context'
 import { useSetup } from '@/features/onboarding/use-setup'
+import { useHouseDirectory } from '@/features/members/use-house-directory'
 
 export function HouseholdLayout() {
   const { user } = useSession()
   const { query } = useSetup()
+  const directory = useHouseDirectory()
+  const resident = directory.query.data?.members.find(
+    ({ id }) => id === directory.user?.uid,
+  )
+  const personal = resident ?? query.data?.profile.personal
   const userName =
-    query.data?.profile.personal?.name ||
-    (query.data?.demo ? user.name : 'Meu perfil')
+    personal?.name || (query.data?.demo ? user.name : 'Meu perfil')
   const { pathname } = useLocation()
   const navigation = useNavigationType()
   const reduceMotion = useReducedMotion()
@@ -58,7 +63,7 @@ export function HouseholdLayout() {
                 <MemberAvatar
                   name={userName}
                   tone="purple"
-                  src={query.data?.profile.personal?.avatar}
+                  src={personal?.avatar}
                 />
                 <span className="profile-name">{userName}</span>
               </Link>

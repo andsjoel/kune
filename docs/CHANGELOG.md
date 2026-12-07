@@ -1,5 +1,9 @@
 # Changelog
 
+## Perfil
+
+- O cabeçalho usa o nome e a foto do mesmo cadastro de morador que aparece em Informações pessoais.
+
 ## Hospedagem
 
 - A dependência JOSE usada pelo Firebase Admin tem suporte ao carregamento CommonJS da Vercel.

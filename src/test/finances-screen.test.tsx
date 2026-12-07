@@ -77,6 +77,8 @@ it('mostra a cota do núcleo no Meu controle e mantém a prévia com arredondame
         </AuthContext.Provider>
       </AppProviders>,
     )
+    const profile = within(screen.getByRole('link', { name: 'Meu perfil' }))
+    expect(await profile.findByRole('img', { name: 'Dome' })).toBeVisible()
     await person.click(
       await screen.findByRole('button', { name: 'Nova conta' }),
     )
