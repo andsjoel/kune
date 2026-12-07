@@ -2,6 +2,8 @@
 
 ## Hospedagem
 
+- A dependência JOSE usada pelo Firebase Admin tem suporte ao carregamento CommonJS da Vercel.
+
 - A função de produção resolve os imports internos pelos nomes dos arquivos JavaScript compilados.
 
 - A configuração da Vercel inclui rotas diretas da SPA e a API de moradores com credencial Firebase de servidor.
