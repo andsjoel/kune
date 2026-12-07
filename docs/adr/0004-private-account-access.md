@@ -1,0 +1,7 @@
+# ADR 0004 — Acesso por celular com conta previamente liberada
+
+O telefone brasileiro com DDD é normalizado para 11 dígitos. O Firebase Authentication recebe o identificador sintético formado por esses dígitos e o domínio `@kune.account`. A senha tem exatamente seis dígitos. O aplicativo aguarda a sessão e um documento de acesso ativo para abrir as rotas internas.
+
+O Firestore mantém `firstAccessRegistrations/{email}` apenas com prazo e `firstAccessInvites/{code}` com e-mail, nome e prazo e `accountAccess/{uid}` com liberação. O código de convite tem 128 bits de entropia quando gerado com a rotina documentada. As regras permitem leitura individual do convite válido a quem tem o código. A criação da liberação exige identidade com e-mail correspondente e consumo do convite e do pré-cadastro no mesmo lote. As coleções só permitem as operações descritas nas regras. A infraestrutura de permissões de futuras features pode verificar o UID e o documento de acesso ativo.
+
+Os módulos internos existentes mantêm o armazenamento local. O snapshot de configuração é separado por UID. O primeiro acesso usa o SDK de Authentication, que cria a identidade antes de consumir o convite. Uma interrupção entre as operações pode deixar uma identidade sem acesso. A mesma senha permite retomar a ativação enquanto o convite estiver válido. Um administrador pode remover uma identidade sem acesso após verificar o caso.

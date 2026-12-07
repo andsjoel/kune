@@ -1,0 +1,126 @@
+import {
+  Bell,
+  CalendarDays,
+  CookingPot,
+  House,
+  ListChecks,
+  Megaphone,
+  Settings,
+  ShoppingBasket,
+  UserRound,
+  UsersRound,
+  Wallet,
+  Wrench,
+} from 'lucide-react'
+
+export const NAVIGATION = {
+  dashboard: {
+    label: 'Início',
+    mobileLabel: 'Início',
+    path: '/',
+    icon: House,
+    category: 'day',
+    tone: 'green',
+  },
+  routines: {
+    label: 'Tarefas',
+    mobileLabel: 'Tarefas',
+    path: '/tasks',
+    icon: ListChecks,
+    category: 'day',
+    tone: 'green',
+  },
+  finances: {
+    label: 'Finanças',
+    mobileLabel: 'Finanças',
+    path: '/finances',
+    icon: Wallet,
+    category: 'day',
+    tone: 'blue',
+  },
+  shopping: {
+    label: 'Compras',
+    mobileLabel: 'Compras',
+    path: '/shopping',
+    icon: ShoppingBasket,
+    category: 'day',
+    tone: 'yellow',
+  },
+  calendar: {
+    label: 'Calendário',
+    path: '/calendar',
+    icon: CalendarDays,
+    category: 'day',
+    tone: 'purple',
+  },
+  meals: {
+    label: 'Alimentação',
+    path: '/meals',
+    icon: CookingPot,
+    category: 'day',
+    tone: 'orange',
+  },
+  house: {
+    label: 'Nossa casa',
+    mobileLabel: 'Casa',
+    path: '/house',
+    icon: UsersRound,
+    category: 'house',
+    tone: 'green',
+  },
+  members: {
+    label: 'Moradores',
+    path: '/house/members',
+    icon: UsersRound,
+    category: 'house',
+    tone: 'green',
+  },
+  community: {
+    label: 'Comunidade',
+    path: '/community',
+    icon: Megaphone,
+    category: 'house',
+    tone: 'coral',
+  },
+  maintenance: {
+    label: 'Manutenção',
+    path: '/maintenance',
+    icon: Wrench,
+    category: 'house',
+    tone: 'neutral',
+  },
+  notifications: {
+    label: 'Notificações',
+    path: '/notifications',
+    icon: Bell,
+    category: 'personal',
+    tone: 'purple',
+  },
+  profile: {
+    label: 'Meu perfil',
+    path: '/profile',
+    icon: UserRound,
+    category: 'personal',
+    tone: 'green',
+  },
+  settings: {
+    label: 'Configurações',
+    path: '/settings',
+    icon: Settings,
+    category: 'personal',
+    tone: 'neutral',
+  },
+} as const
+
+export type NavId = keyof typeof NAVIGATION
+export const MOBILE_NAV = [
+  'dashboard',
+  'routines',
+  'finances',
+  'shopping',
+  'house',
+] as const
+export const SIDEBAR_SECTIONS = [
+  { id: 'day', label: 'Dia a dia' },
+  { id: 'house', label: 'Convivência' },
+] as const

@@ -1,0 +1,63 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function invitePath(code) {
+      return /databases/$(database)/documents/firstAccessInvites/$(code);
+    }
+
+    function accountPath(uid) {
+      return /databases/$(database)/documents/accountAccess/$(uid);
+    }
+
+    function registrationPath(email) {
+      return /databases/$(database)/documents/firstAccessRegistrations/$(email);
+    }
+
+    function validInvite(code, email) {
+      return code is string
+        && code.matches('[a-f0-9]{32}')
+        && get(invitePath(code)).data.email == email
+        && get(invitePath(code)).data.expiresAt > request.time;
+    }
+
+    match /firstAccessInvites/{code} {
+      allow get: if code.matches('[a-f0-9]{32}') && resource.data.expiresAt > request.time;
+      allow delete: if request.auth != null
+        && resource.data.email == request.auth.token.email
+        && resource.data.expiresAt > request.time
+        && !exists(accountPath(request.auth.uid))
+        && getAfter(accountPath(request.auth.uid)).data.active == true
+        && getAfter(accountPath(request.auth.uid)).data.inviteId == code;
+    }
+
+    match /firstAccessRegistrations/{email} {
+      allow get: if email.matches('[1-9][1-9]9[0-9]{8}@kune[.]account')
+        && resource.data.keys().hasOnly(['expiresAt'])
+        && resource.data.expiresAt > request.time;
+      allow delete: if request.auth != null
+        && request.auth.token.email == email
+        && resource.data.expiresAt > request.time
+        && !exists(accountPath(request.auth.uid))
+        && getAfter(accountPath(request.auth.uid)).data.active == true
+        && getAfter(accountPath(request.auth.uid)).data.email == email;
+    }
+
+    match /accountAccess/{uid} {
+      allow get: if isOwner(uid);
+      allow create: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['active', 'email', 'inviteId'])
+        && request.resource.data.active == true
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.email.matches('[1-9][1-9]9[0-9]{8}@kune[.]account')
+        && validInvite(request.resource.data.inviteId, request.resource.data.email)
+        && !existsAfter(invitePath(request.resource.data.inviteId))
+        && get(registrationPath(request.resource.data.email)).data.expiresAt > request.time
+        && !existsAfter(registrationPath(request.resource.data.email));
+    }
+  }
+}

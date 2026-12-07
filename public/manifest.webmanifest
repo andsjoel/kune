@@ -1,0 +1,12 @@
+{
+  "name": "Kune",
+  "short_name": "Kune",
+  "description": "Tarefas e gestão da casa Maceio.",
+  "theme_color": "#355E47",
+  "background_color": "#F6F5EF",
+  "display": "standalone",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "scope": "/",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
