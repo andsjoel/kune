@@ -1,4 +1,4 @@
-import type { TripItem } from './market-schema.ts'
+import type { TripItem } from './market-schema.js'
 
 export function normalizeProduct(value: string) {
   return value

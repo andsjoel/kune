@@ -1,21 +1,21 @@
 import { randomInt, randomUUID } from 'node:crypto'
 import { FieldValue, type DocumentSnapshot } from '@google-cloud/firestore'
 import { z } from 'zod'
-import { HOUSE } from '../src/config/house.ts'
-import { AccessError } from './access-error.ts'
-import { scaleService } from './scale-service.ts'
-import { isAssignableResident } from '../src/features/routines/scale.ts'
+import { HOUSE } from '../src/config/house.js'
+import { AccessError } from './access-error.js'
+import { scaleService } from './scale-service.js'
+import { isAssignableResident } from '../src/features/routines/scale.js'
 import {
   serviceRecord,
   routineRecord,
   type ServiceDraft,
   type RoutineDraft,
-} from '../src/features/routines/planning-schema.ts'
-import { phoneEmail } from '../src/features/auth/credentials.ts'
+} from '../src/features/routines/planning-schema.js'
+import { phoneEmail } from '../src/features/auth/credentials.js'
 import {
   sharedAreaWrite,
   type SharedAreaWrite,
-} from '../src/features/areas/shared-area-schema.ts'
+} from '../src/features/areas/shared-area-schema.js'
 import {
   activation,
   directoryMember,
@@ -24,8 +24,8 @@ import {
   invitation,
   memberDraft,
   profileDraft,
-} from '../src/features/members/member-access-schema.ts'
-import type { MemberFirebase } from './member-firebase.ts'
+} from '../src/features/members/member-access-schema.js'
+import type { MemberFirebase } from './member-firebase.js'
 
 const storedMember = directoryMember.required({ phone: true }).extend({
   expiresAt: z.number().optional(),

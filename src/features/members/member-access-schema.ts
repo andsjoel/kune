@@ -1,14 +1,14 @@
 import { z } from 'zod'
-import { serviceRecord, routineRecord } from '../routines/planning-schema.ts'
-import { digitsOnly } from '../../lib/brazilian-formats.ts'
-import { sharedAreaRecord } from '../areas/shared-area-schema.ts'
-import { phoneSchema, pinSchema } from '../auth/credentials.ts'
+import { serviceRecord, routineRecord } from '../routines/planning-schema.js'
+import { digitsOnly } from '../../lib/brazilian-formats.js'
+import { sharedAreaRecord } from '../areas/shared-area-schema.js'
+import { phoneSchema, pinSchema } from '../auth/credentials.js'
 import {
   localDate,
   photo,
   requiredName,
   text,
-} from '../profile/profile-schema.ts'
+} from '../profile/profile-schema.js'
 
 export const memberDraft = z.object({ name: requiredName, phone: phoneSchema })
 export const directoryId = z.string().regex(/^[\w-]{1,128}$/)

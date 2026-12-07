@@ -1,22 +1,22 @@
 import { createHash, randomUUID } from 'node:crypto'
 import type { DocumentSnapshot, Firestore } from '@google-cloud/firestore'
-import { HOUSE } from '../src/config/house.ts'
-import { houseDirectory } from '../src/features/members/member-access-schema.ts'
+import { HOUSE } from '../src/config/house.js'
+import { houseDirectory } from '../src/features/members/member-access-schema.js'
 import {
   blockingPeriods,
   weekRecord,
   type adHocDraft,
   type BlockingPeriods,
-} from '../src/features/routines/planning-schema.ts'
+} from '../src/features/routines/planning-schema.js'
 import {
   currentHouseDate,
   monday,
   planWeek,
   shiftDay,
-} from '../src/features/routines/scale.ts'
-import type { ScaleDistribution } from '../src/features/routines/planning-schema.ts'
+} from '../src/features/routines/scale.js'
+import type { ScaleDistribution } from '../src/features/routines/planning-schema.js'
 import type { z } from 'zod'
-import { AccessError } from './access-error.ts'
+import { AccessError } from './access-error.js'
 
 export function scaleService(
   db: Firestore,

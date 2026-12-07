@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { normalizePhone } from '../../lib/brazilian-formats.ts'
+import { normalizePhone } from '../../lib/brazilian-formats.js'
 
 export const phoneSchema = z
   .string()

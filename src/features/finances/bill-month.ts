@@ -1,4 +1,4 @@
-import type { BillDraft } from './bill-schema.ts'
+import type { BillDraft } from './bill-schema.js'
 
 const dayMs = 86_400_000
 const weekdays = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']

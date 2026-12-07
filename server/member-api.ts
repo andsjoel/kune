@@ -7,9 +7,9 @@ import {
   adHocDraft,
   blockingPeriods,
   scaleDistribution,
-} from '../src/features/routines/planning-schema.ts'
-import { phoneSchema } from '../src/features/auth/credentials.ts'
-import { sharedAreaWrite } from '../src/features/areas/shared-area-schema.ts'
+} from '../src/features/routines/planning-schema.js'
+import { phoneSchema } from '../src/features/auth/credentials.js'
+import { sharedAreaWrite } from '../src/features/areas/shared-area-schema.js'
 import {
   activation,
   directoryId as id,
@@ -18,14 +18,14 @@ import {
   invitation,
   memberDraft,
   profileDraft,
-} from '../src/features/members/member-access-schema.ts'
-import { connectMemberFirebase } from './member-firebase.ts'
-import { AccessError } from './access-error.ts'
-import { memberService, type MemberService } from './member-service.ts'
-import { billMonth, billWrite } from '../src/features/finances/bill-schema.ts'
-import { billRepository } from './bill-repository.ts'
-import { shoppingRepository } from './shopping-repository.ts'
-import { shoppingCommand } from '../src/features/shopping/market-schema.ts'
+} from '../src/features/members/member-access-schema.js'
+import { connectMemberFirebase } from './member-firebase.js'
+import { AccessError } from './access-error.js'
+import { memberService, type MemberService } from './member-service.js'
+import { billMonth, billWrite } from '../src/features/finances/bill-schema.js'
+import { billRepository } from './bill-repository.js'
+import { shoppingRepository } from './shopping-repository.js'
+import { shoppingCommand } from '../src/features/shopping/market-schema.js'
 
 const actionSchema = z.enum([
   'directory',

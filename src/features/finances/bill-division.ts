@@ -1,5 +1,5 @@
-import { billAllocation, type BillDraft } from './bill-schema.ts'
-import { formatMoney } from '../../lib/format.ts'
+import { billAllocation, type BillDraft } from './bill-schema.js'
+import { formatMoney } from '../../lib/format.js'
 
 export function divideBill({
   cents,

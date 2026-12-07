@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { requiredName } from '../profile/profile-schema.ts'
+import { requiredName } from '../profile/profile-schema.js'
 
 export const sharedAreaTypes = [
   'bedroom',

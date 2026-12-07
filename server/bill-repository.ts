@@ -1,12 +1,12 @@
 import type { Firestore } from '@google-cloud/firestore'
-import { HOUSE } from '../src/config/house.ts'
+import { HOUSE } from '../src/config/house.js'
 import {
   billRecord,
   type BillDraft,
-} from '../src/features/finances/bill-schema.ts'
-import { AccessError } from './access-error.ts'
-import { divideBill } from '../src/features/finances/bill-division.ts'
-import { billOccurrencesInMonth } from '../src/features/finances/bill-month.ts'
+} from '../src/features/finances/bill-schema.js'
+import { AccessError } from './access-error.js'
+import { divideBill } from '../src/features/finances/bill-division.js'
+import { billOccurrencesInMonth } from '../src/features/finances/bill-month.js'
 
 export function billRepository(db: Firestore) {
   const bills = db.collection('houses').doc(HOUSE.id).collection('bills')

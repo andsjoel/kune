@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import type { Firestore } from '@google-cloud/firestore'
-import { HOUSE } from '../src/config/house.ts'
+import { HOUSE } from '../src/config/house.js'
 import {
   purchaseReceipt,
   shoppingState,
@@ -8,9 +8,9 @@ import {
   type ShoppingCommand,
   type ShoppingState,
   type TripItem,
-} from '../src/features/shopping/market-schema.ts'
-import { normalizeProduct } from '../src/features/shopping/market-calculation.ts'
-import { AccessError } from './access-error.ts'
+} from '../src/features/shopping/market-schema.js'
+import { normalizeProduct } from '../src/features/shopping/market-calculation.js'
+import { AccessError } from './access-error.js'
 
 const empty: ShoppingState = { revision: 0, list: [], pantry: [], trip: null }
 const readState = (data: unknown) =>

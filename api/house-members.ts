@@ -1,3 +1,3 @@
-import { createMemberHandler } from '../server/member-api.ts'
+import { createMemberHandler } from '../server/member-api.js'
 
 export default createMemberHandler(process.env)

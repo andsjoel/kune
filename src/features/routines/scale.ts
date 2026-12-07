@@ -1,7 +1,7 @@
-import type { HouseDirectory } from '../members/member-access-schema.ts'
-import { HOUSE } from '../../config/house.ts'
-import type { BlockingPeriods, Occurrence } from './planning-schema.ts'
-import type { ScaleDistribution } from './planning-schema.ts'
+import type { HouseDirectory } from '../members/member-access-schema.js'
+import { HOUSE } from '../../config/house.js'
+import type { BlockingPeriods, Occurrence } from './planning-schema.js'
+import type { ScaleDistribution } from './planning-schema.js'
 
 const dayMs = 86_400_000
 const dayNames = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const
