@@ -26,6 +26,12 @@ import {
   profileDraft,
 } from '../src/features/members/member-access-schema.js'
 import type { MemberFirebase } from './member-firebase.js'
+import type { avatarStorage } from './avatar-storage.js'
+import {
+  avatarInterval,
+  avatarLimit,
+  avatarReference,
+} from '../src/lib/avatar-reference.js'
 
 const storedMember = directoryMember.required({ phone: true }).extend({
   expiresAt: z.number().optional(),
@@ -78,7 +84,7 @@ export function memberService({ auth, db }: MemberFirebase) {
     const member = await people.doc(index.memberId as string).get()
     return member.exists ? read(member) : undefined
   }
-  async function directory(admin: boolean) {
+  async function directory(admin: boolean, viewer?: string) {
     const [rows, families, info, spaces, serviceRows, routineRows] =
       await Promise.all([
         people.get(),
@@ -104,6 +110,9 @@ export function memberService({ auth, db }: MemberFirebase) {
             id: m.id,
             name: m.name,
             avatar: m.avatar,
+            ...(m.id === viewer && m.avatarUpdatedAt !== undefined
+              ? { avatarUpdatedAt: m.avatarUpdatedAt }
+              : {}),
             status: m.status,
             admin: m.admin,
             ...(admin ? { phone: m.phone, code: m.code } : {}),
@@ -176,8 +185,97 @@ export function memberService({ auth, db }: MemberFirebase) {
     const doc = people.doc(uid)
     await db.runTransaction(async (tx) => {
       const member = await tx.get(doc)
-      if (member.exists) tx.update(doc, profile)
+      if (member.exists) {
+        const { name, avatar } = profile
+        tx.update(
+          doc,
+          avatar !== undefined &&
+            !avatarReference.test(member.get('avatar') ?? '')
+            ? { name, avatar }
+            : { name },
+        )
+      }
     })
+  }
+  async function uploadAvatar(
+    uid: string,
+    name: string,
+    encoded: string,
+    storage: ReturnType<typeof avatarStorage>,
+  ) {
+    const bytes = Buffer.from(encoded, 'base64')
+    if (
+      bytes.length < 5 ||
+      bytes.length > avatarLimit ||
+      !bytes.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff])) ||
+      !bytes.subarray(-2).equals(Buffer.from([0xff, 0xd9]))
+    )
+      throw new AccessError(400, 'Envie uma imagem JPEG de até 256 KB.')
+    const doc = people.doc(uid)
+    const version = randomUUID()
+    const path = `avatars/${uid}/${version}.jpg`
+    const previous = await db.runTransaction(async (tx) => {
+      const member = read(await tx.get(doc))
+      const pending = await tx.get(doc.collection('avatar').doc('upload'))
+      const now = Date.now()
+      if (member.status !== 'active')
+        throw new AccessError(403, 'Acesso disponível para moradores ativos.')
+      if ((member.avatarUpdatedAt ?? 0) + avatarInterval > now)
+        throw new AccessError(
+          429,
+          'Você pode trocar a foto uma vez a cada sete dias.',
+        )
+      if (pending.exists && (pending.get('expiresAt') ?? 0) > now)
+        throw new AccessError(409, 'Já há um envio de foto em andamento.')
+      tx.set(pending.ref, { version, expiresAt: now + 120_000 })
+      return avatarReference.exec(member.avatar)
+    })
+    const pendingRef = doc.collection('avatar').doc('upload')
+    const clear = async () =>
+      db.runTransaction(async (tx) => {
+        if ((await tx.get(pendingRef)).get('version') === version)
+          tx.delete(pendingRef)
+      })
+    try {
+      await storage.save(path, bytes)
+      await db.runTransaction(async (tx) => {
+        const pending = await tx.get(pendingRef)
+        if (pending.get('version') !== version)
+          throw new AccessError(409, 'O envio expirou. Tente novamente.')
+        tx.update(doc, {
+          name,
+          avatar: `kune-avatar:${uid}:${version}`,
+          avatarUpdatedAt: Date.now(),
+        })
+        tx.delete(pendingRef)
+      })
+    } catch (error) {
+      // A retried commit can have succeeded despite a transport failure.
+      const latest = await doc.get().catch(() => undefined)
+      if (!latest || latest.get('avatar') !== `kune-avatar:${uid}:${version}`) {
+        if (latest)
+          await storage
+            .remove(path)
+            .then(clear)
+            .catch(() => undefined)
+        throw error
+      }
+    }
+    if (previous?.[1] === uid)
+      await storage
+        .remove(`avatars/${uid}/${previous[2]}.jpg`)
+        .catch(() => undefined)
+  }
+  async function readAvatar(
+    reference: string,
+    storage: ReturnType<typeof avatarStorage>,
+  ) {
+    const match = avatarReference.exec(reference)
+    if (!match) throw new AccessError(404, 'Foto não encontrada.')
+    const member = await people.doc(match[1]).get()
+    if (member.get('avatar') !== reference)
+      throw new AccessError(404, 'Foto não encontrada.')
+    return { image: await storage.load(`avatars/${match[1]}/${match[2]}.jpg`) }
   }
   async function setManager(actorUid: string, id: string, manager: boolean) {
     if (actorUid === id)
@@ -546,6 +644,8 @@ export function memberService({ auth, db }: MemberFirebase) {
     add,
     byPhone,
     setProfile,
+    uploadAvatar,
+    readAvatar,
     updateMember,
     reset,
     verify,

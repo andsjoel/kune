@@ -25,6 +25,8 @@ import { memberService, type MemberService } from './member-service.js'
 import { billMonth, billWrite } from '../src/features/finances/bill-schema.js'
 import { billRepository } from './bill-repository.js'
 import { shoppingRepository } from './shopping-repository.js'
+import { avatarStorage } from './avatar-storage.js'
+import { avatarLimit, avatarReference } from '../src/lib/avatar-reference.js'
 import { shoppingCommand } from '../src/features/shopping/market-schema.js'
 
 const actionSchema = z.enum([
@@ -41,6 +43,8 @@ const actionSchema = z.enum([
   'edit',
   'reset',
   'profile',
+  'upload-avatar',
+  'read-avatar',
   'save-group',
   'remove-group',
   'save-area',
@@ -61,10 +65,11 @@ const actionSchema = z.enum([
   'activate',
 ])
 async function readJson(request: IncomingMessage) {
+  const limit = Math.ceil(avatarLimit / 3) * 4 + 8192
   const parsed = (request as IncomingMessage & { body?: unknown }).body
   if (parsed !== undefined) {
     const body = typeof parsed === 'string' ? parsed : JSON.stringify(parsed)
-    if (Buffer.byteLength(body) > 8192)
+    if (Buffer.byteLength(body) > limit)
       throw new AccessError(413, 'Dados acima do limite.')
     if (typeof parsed !== 'string') return parsed
     try {
@@ -78,7 +83,7 @@ async function readJson(request: IncomingMessage) {
   for await (const chunk of request) {
     const part = Buffer.from(chunk)
     size += part.length
-    if (size > 8192) throw new AccessError(413, 'Dados acima do limite.')
+    if (size > limit) throw new AccessError(413, 'Dados acima do limite.')
     parts.push(part)
   }
   try {
@@ -97,6 +102,7 @@ export function createMemberHandler(env: Record<string, string | undefined>) {
   let service: MemberService | undefined
   let bills: ReturnType<typeof billRepository> | undefined
   let shopping: ReturnType<typeof shoppingRepository> | undefined
+  let avatars: ReturnType<typeof avatarStorage> | undefined
   async function handle(request: IncomingMessage, response: ServerResponse) {
     if (request.method !== 'POST') {
       send(response, 405, { error: 'Método inválido.' })
@@ -105,16 +111,26 @@ export function createMemberHandler(env: Record<string, string | undefined>) {
     try {
       const raw = await readJson(request)
       const { action } = z.object({ action: actionSchema }).parse(raw)
+      if (
+        action !== 'upload-avatar' &&
+        Buffer.byteLength(JSON.stringify(raw)) > 8192
+      )
+        throw new AccessError(413, 'Dados acima do limite.')
       if (!env.KUNE_FIREBASE_PROJECT)
         throw new AccessError(
           503,
           'Gestão de moradores indisponível neste servidor.',
         )
-      if (!service || !bills || !shopping) {
+      if (!service || !bills || !shopping || !avatars) {
         const firebase = connectMemberFirebase(env)
         service = memberService(firebase)
         bills = billRepository(firebase.db)
         shopping = shoppingRepository(firebase.db)
+        avatars = avatarStorage(
+          firebase,
+          env.KUNE_FIREBASE_STORAGE_BUCKET ??
+            `${env.KUNE_FIREBASE_PROJECT}.firebasestorage.app`,
+        )
       }
       if (action === 'lookup') {
         const { phone } = z.object({ phone: phoneSchema }).parse(raw)
@@ -144,6 +160,8 @@ export function createMemberHandler(env: Record<string, string | undefined>) {
           'change-shopping',
           'list-bills',
           'profile',
+          'upload-avatar',
+          'read-avatar',
           'read-week',
           'list-occurrences',
           'claim-occurrence',
@@ -263,7 +281,34 @@ export function createMemberHandler(env: Record<string, string | undefined>) {
           )
           break
         case 'directory':
-          return send(response, 200, await service.directory(actor.admin))
+          return send(
+            response,
+            200,
+            await service.directory(actor.admin, actor.uid),
+          )
+        case 'upload-avatar': {
+          const { name, image } = profileDraft
+            .pick({ name: true })
+            .extend({
+              image: z
+                .string()
+                .max(Math.ceil(avatarLimit / 3) * 4)
+                .regex(/^[A-Za-z0-9+/]+={0,2}$/),
+            })
+            .parse(raw)
+          await service.uploadAvatar(actor.uid, name, image, avatars)
+          break
+        }
+        case 'read-avatar': {
+          const { reference } = z
+            .object({ reference: z.string().regex(avatarReference) })
+            .parse(raw)
+          return send(
+            response,
+            200,
+            await service.readAvatar(reference, avatars),
+          )
+        }
         case 'add':
           return send(response, 201, await service.add(memberDraft.parse(raw)))
         case 'edit': {

@@ -16,6 +16,7 @@ export const directoryMember = z.object({
   id: z.string(),
   name: z.string(),
   avatar: z.string(),
+  avatarUpdatedAt: z.number().optional(),
   status: z.enum(['pending', 'active', 'reset']),
   phone: z.string().optional(),
   code: z.string().optional(),
@@ -50,7 +51,10 @@ export const houseDirectory = z.object({
   services: z.array(serviceRecord).default([]),
   routines: z.array(routineRecord).default([]),
 })
-export const profileDraft = z.object({ name: requiredName, avatar: photo })
+export const profileDraft = z.object({
+  name: requiredName,
+  avatar: photo.optional(),
+})
 export const invitation = z.object({ phone: phoneSchema, code: pinSchema })
 export const activation = invitation.extend({ password: pinSchema })
 export type DirectoryMember = z.infer<typeof directoryMember>

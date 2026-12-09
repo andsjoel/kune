@@ -1,5 +1,7 @@
 import { Avatar } from 'radix-ui'
 import type { ComponentProps } from 'react'
+import { avatarReference } from '@/lib/avatar-reference'
+import { ResidentAvatarImage } from '@/services/firebase/ResidentAvatarImage'
 
 function initials(name: string) {
   return name
@@ -32,14 +34,21 @@ export function MemberAvatar({
       aria-label={decorative ? undefined : name}
       title={decorative ? undefined : name}
     >
-      {src && (
-        <Avatar.Image
-          src={src}
-          alt=""
-          referrerPolicy="no-referrer"
-          onLoadingStatusChange={onLoadingStatusChange}
-        />
-      )}
+      {src &&
+        (avatarReference.test(src) ? (
+          <ResidentAvatarImage
+            reference={src}
+            alt=""
+            onLoadingStatusChange={onLoadingStatusChange}
+          />
+        ) : (
+          <Avatar.Image
+            src={src}
+            alt=""
+            referrerPolicy="no-referrer"
+            onLoadingStatusChange={onLoadingStatusChange}
+          />
+        ))}
       <Avatar.Fallback aria-hidden="true">{initials(name)}</Avatar.Fallback>
     </Avatar.Root>
   )

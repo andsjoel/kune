@@ -1,5 +1,7 @@
 # Configurar o acesso no Firebase
 
+O upload de fotos usa o bucket padrão `kune-casa.firebasestorage.app`. Mantenha as regras de Storage em modo de produção. O arquivo `storage.rules` bloqueia acesso direto dos clientes. A conta de serviço da API deve poder criar, ler e excluir objetos no bucket. A API usa a sessão ativa e controla o intervalo de sete dias por morador.
+
 ## Produção na Vercel
 
 Em **Settings → Environment Variables**, configure as seis variáveis `VITE_FIREBASE_*` de `.env.example` com a configuração web do projeto. Configure também `KUNE_FIREBASE_PROJECT=kune-casa` e `KUNE_FIREBASE_SERVICE_ACCOUNT_JSON` com o JSON da conta de serviço em uma variável sensível do servidor. A conta de serviço precisa acessar Authentication e Firestore. Faça um novo deployment após salvar as variáveis. O arquivo `vercel.json` configura as rotas do app e a função `/api/house-members`.

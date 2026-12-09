@@ -6,6 +6,8 @@ Kune significa “juntos” em esperanto. O aplicativo ajuda famílias e amigos 
 
 Para publicar na Vercel, configure as variáveis de produção conforme [Acesso ao Firebase](docs/FIREBASE_ACCESS.md).
 
+Em **Meu perfil → Informações pessoais**, o morador pode enviar uma foto e trocá-la a cada sete dias.
+
 Em Compras, Lista, Mercado e Despensa têm filtros por categoria. Mercado sincroniza o carrinho e calcula o total. A Despensa permite sinalizar itens para reposição e consultar o histórico. A busca usa o catálogo interno em português. No preço do carrinho, digite 299 para informar R$ 2,99.
 
 Ao adicionar um item pela busca, Compras rola até ele. No Mercado, o preço recebe o foco.

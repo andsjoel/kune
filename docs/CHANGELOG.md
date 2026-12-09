@@ -2,6 +2,8 @@
 
 ## Perfil
 
+- Moradores podem enviar uma foto pelo perfil. O servidor limita a troca a uma vez a cada sete dias.
+
 - O cabeçalho usa o nome e a foto do mesmo cadastro de morador que aparece em Informações pessoais.
 
 ## Hospedagem
