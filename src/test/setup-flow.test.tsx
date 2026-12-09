@@ -3,10 +3,61 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
+import type { User } from 'firebase/auth'
 import { AppProviders } from '@/app/providers/AppProviders'
 import { householdRoute } from '@/app/router/routes'
 import { setupRepository } from '@/features/onboarding/setup-repository'
+import { AuthContext } from '@/features/auth/auth-context'
+
+it('mostra o prazo da próxima foto no modal e mantém o nome editável', async () => {
+  const request = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+    Response.json({
+      admin: false,
+      members: [
+        {
+          id: 'dome',
+          name: 'Dome',
+          avatar: '',
+          status: 'active',
+          avatarUpdatedAt: Date.now(),
+        },
+      ],
+      groups: [],
+      house: {
+        name: 'Maceio',
+        zip: '',
+        address: '',
+        district: '',
+        started: '',
+      },
+    }),
+  )
+  const router = createMemoryRouter([householdRoute], {
+    initialEntries: ['/profile/personal-info'],
+  })
+  const actor = { uid: 'dome', getIdToken: async () => 'teste' } as User
+  try {
+    render(
+      <AppProviders>
+        <AuthContext.Provider
+          value={{ user: actor, loading: false, error: '' }}
+        >
+          <RouterProvider router={router} />
+        </AuthContext.Provider>
+      </AppProviders>,
+    )
+    expect(await screen.findByLabelText('Nome')).toHaveValue('Dome')
+    const form = await editor(userEvent.setup(), 'Editar foto')
+    expect(
+      form.getByText(/Você pode trocar sua foto novamente em/),
+    ).toBeVisible()
+    expect(form.queryByLabelText('Nome')).toBeNull()
+    expect(form.queryByRole('button', { name: 'Escolher foto' })).toBeNull()
+  } finally {
+    request.mockRestore()
+  }
+})
 
 function open(path = '/') {
   const router = createMemoryRouter([householdRoute], {

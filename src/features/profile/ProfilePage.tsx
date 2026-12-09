@@ -55,6 +55,7 @@ function ProfileSection({ section }: { section: keyof typeof sections }) {
     ({ id }) => id === directory.user?.uid,
   )
   const personal = query.data.profile.personal
+  const profile = resident ?? personal
 
   return (
     <>
@@ -63,7 +64,7 @@ function ProfileSection({ section }: { section: keyof typeof sections }) {
         (directory.user && directory.query.isPending ? (
           <LoadingState />
         ) : (
-          <PersonalInfoForm personal={resident ?? personal} />
+          <PersonalInfoForm personal={profile} />
         ))}
       {section === 'schedule' && (
         <ScheduleCards blocks={query.data.profile.schedule} />

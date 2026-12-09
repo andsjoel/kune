@@ -287,16 +287,15 @@ export function createMemberHandler(env: Record<string, string | undefined>) {
             await service.directory(actor.admin, actor.uid),
           )
         case 'upload-avatar': {
-          const { name, image } = profileDraft
-            .pick({ name: true })
-            .extend({
+          const { image } = z
+            .object({
               image: z
                 .string()
                 .max(Math.ceil(avatarLimit / 3) * 4)
                 .regex(/^[A-Za-z0-9+/]+={0,2}$/),
             })
             .parse(raw)
-          await service.uploadAvatar(actor.uid, name, image, avatars)
+          await service.uploadAvatar(actor.uid, image, avatars)
           break
         }
         case 'read-avatar': {

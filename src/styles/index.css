@@ -2145,6 +2145,33 @@
     height: 100%;
     object-fit: cover;
   }
+  .profile-photo-frame {
+    position: relative;
+  }
+  .personal-profile-edit {
+    position: absolute;
+    inset-block-start: -4px;
+    inset-inline-end: -4px;
+    border: 2px solid var(--surface);
+    border-radius: 50%;
+  }
+  .personal-profile-form {
+    margin-top: 12px;
+  }
+  .personal-photo-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--muted);
+    color: var(--muted-foreground);
+    font-size: 0.8rem;
+  }
+  .personal-photo-notice svg {
+    flex: none;
+  }
   .profile-photo {
     display: grid;
     place-items: center;

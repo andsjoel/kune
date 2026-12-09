@@ -2,16 +2,14 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { toast } from 'sonner'
 import { z } from 'zod'
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { FormActions } from '@/components/common/FormActions'
 import { MemberAvatar } from '@/components/common/MemberAvatar'
 import { useSetup } from '@/features/onboarding/use-setup'
 import { useHouseDirectory } from '@/features/members/use-house-directory'
-import { Button } from '@/components/ui/Button'
-import { avatarInterval, avatarReference } from '@/lib/avatar-reference'
-import { formatDate } from '@/lib/format'
-import { prepareAvatar } from './prepare-avatar'
+import { avatarReference } from '@/lib/avatar-reference'
+import { ProfilePhotoEditor } from './ProfilePhotoEditor'
 import { personalSchema, photo, type UserProfile } from './profile-schema'
 
 const schema = personalSchema.pick({ name: true, avatar: true })
@@ -32,14 +30,6 @@ export function PersonalInfoForm({
   const navigate = useNavigate()
   const [preview, setPreview] = useState(personal?.avatar ?? '')
   const [failedPreview, setFailedPreview] = useState('')
-  const [pendingPhoto, setPendingPhoto] =
-    useState<Awaited<ReturnType<typeof prepareAvatar>>>()
-  const [preparing, setPreparing] = useState(false)
-  const fileInput = useRef<HTMLInputElement>(null)
-  const nextUpload = personal?.avatarUpdatedAt
-    ? personal.avatarUpdatedAt + avatarInterval
-    : 0
-  const cooldown = nextUpload > Date.now()
   const {
     register,
     handleSubmit,
@@ -64,15 +54,10 @@ export function PersonalInfoForm({
       onSubmit={handleSubmit(async (data) => {
         try {
           if (directory.user) {
-            await directory.mutate(
-              pendingPhoto
-                ? {
-                    action: 'upload-avatar',
-                    data: { name: data.name, image: pendingPhoto.imageData },
-                  }
-                : { action: 'profile', data: { name: data.name } },
-            )
-            setPendingPhoto(undefined)
+            await directory.mutate({
+              action: 'profile',
+              data: { name: data.name },
+            })
           } else {
             await save((state) => {
               state.profile.personal = {
@@ -104,66 +89,24 @@ export function PersonalInfoForm({
       })}
     >
       <div className="profile-photo">
-        <MemberAvatar
-          key={
-            pendingPhoto?.preview ??
-            (directory.user ? personal?.avatar : preview)
-          }
-          name={personal?.name || 'Meu perfil'}
-          src={
-            pendingPhoto?.preview ??
-            (directory.user ? personal?.avatar : preview)
-          }
-          onLoadingStatusChange={(status) => {
-            if (status === 'error') setFailedPreview(preview)
-            if (status === 'loaded') setFailedPreview('')
-          }}
-        />
-      </div>
-      {directory.user && (
-        <div className="grid justify-items-center gap-2">
-          <input
-            ref={fileInput}
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            hidden
-            onChange={async (event) => {
-              const file = event.target.files?.[0]
-              event.target.value = ''
-              if (!file) return
-              setPreparing(true)
-              try {
-                setPendingPhoto(await prepareAvatar(file))
-              } catch (error) {
-                setError('root', {
-                  message:
-                    error instanceof Error
-                      ? error.message
-                      : 'Não foi possível preparar a foto.',
-                })
-              } finally {
-                setPreparing(false)
-              }
+        {directory.user ? (
+          <ProfilePhotoEditor
+            name={personal?.name || 'Meu perfil'}
+            avatar={personal?.avatar}
+            updatedAt={personal?.avatarUpdatedAt}
+          />
+        ) : (
+          <MemberAvatar
+            key={preview}
+            name={personal?.name || 'Meu perfil'}
+            src={preview}
+            onLoadingStatusChange={(status) => {
+              if (status === 'error') setFailedPreview(preview)
+              if (status === 'loaded') setFailedPreview('')
             }}
           />
-          <Button
-            variant="outline"
-            disabled={cooldown || preparing || isSubmitting}
-            onClick={() => fileInput.current?.click()}
-          >
-            {preparing ? 'Preparando foto…' : 'Alterar foto'}
-          </Button>
-          {cooldown && (
-            <p className="muted text-center text-sm">
-              Você pode trocar a foto novamente em{' '}
-              {formatDate(new Date(nextUpload), "dd/MM/yyyy 'às' HH:mm")}.
-            </p>
-          )}
-          {!cooldown && pendingPhoto && (
-            <p className="muted text-sm">Toque em Salvar para enviar a foto.</p>
-          )}
-        </div>
-      )}
+        )}
+      </div>
       <label htmlFor="personal-name">Nome</label>
       <input
         id="personal-name"
@@ -219,7 +162,7 @@ export function PersonalInfoForm({
       )}
       <FormActions
         onCancel={() => void navigate('/profile')}
-        busy={isSubmitting || preparing}
+        busy={isSubmitting}
       />
     </form>
   )

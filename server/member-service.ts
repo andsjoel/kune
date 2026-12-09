@@ -199,7 +199,6 @@ export function memberService({ auth, db }: MemberFirebase) {
   }
   async function uploadAvatar(
     uid: string,
-    name: string,
     encoded: string,
     storage: ReturnType<typeof avatarStorage>,
   ) {
@@ -243,7 +242,6 @@ export function memberService({ auth, db }: MemberFirebase) {
         if (pending.get('version') !== version)
           throw new AccessError(409, 'O envio expirou. Tente novamente.')
         tx.update(doc, {
-          name,
           avatar: `kune-avatar:${uid}:${version}`,
           avatarUpdatedAt: Date.now(),
         })

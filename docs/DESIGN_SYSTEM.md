@@ -1,6 +1,6 @@
 # Design System
 
-Informações pessoais mostra uma prévia circular e o botão Alterar foto. Durante o intervalo de sete dias, exibe a próxima data disponível.
+Em Informações pessoais, o nome é editado no formulário da página. O lápis sobre a foto abre o diálogo de troca da imagem e mostra quando ela está disponível.
 
 Os tokens semânticos estão em `src/styles/index.css` e são expostos ao Tailwind v4 via `@theme inline`. Use os tokens de fundo, texto, superfície, primária, secundária, destaque, borda e foco. Também há tokens para sucesso, atenção, erro, informação e futuras séries gráficas. O tema inicia claro e a preferência escura pode ser selecionada em Configurações.
 

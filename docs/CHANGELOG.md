@@ -2,6 +2,8 @@
 
 ## Perfil
 
+- Informações pessoais usa um diálogo exclusivo para a troca de foto, aberto pelo lápis sobre o avatar.
+
 - Moradores podem enviar uma foto pelo perfil. O servidor limita a troca a uma vez a cada sete dias.
 
 - O cabeçalho usa o nome e a foto do mesmo cadastro de morador que aparece em Informações pessoais.

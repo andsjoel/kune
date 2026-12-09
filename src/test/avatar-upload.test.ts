@@ -63,18 +63,19 @@ it('allows one upload per resident per seven days and excludes concurrent upload
     load: vi.fn(),
     remove: vi.fn().mockResolvedValue(undefined),
   }
-  const upload = service.uploadAvatar('dome', 'Dome', jpg, storage)
+  const upload = service.uploadAvatar('dome', jpg, storage)
   await expect(
-    service.uploadAvatar('dome', 'Dome', jpg, storage),
+    service.uploadAvatar('dome', jpg, storage),
   ).rejects.toMatchObject({ status: 409 })
   finish()
   await upload
+  expect(data.get(memberPath)?.name).toBe('Dome')
   await expect(
-    service.uploadAvatar('dome', 'Dome', jpg, storage),
+    service.uploadAvatar('dome', jpg, storage),
   ).rejects.toMatchObject({ status: 429 })
   expect(storage.save).toHaveBeenCalledTimes(1)
   data.get(memberPath)!.avatarUpdatedAt = Date.now() - avatarInterval
-  await service.uploadAvatar('dome', 'Dome', jpg, storage)
+  await service.uploadAvatar('dome', jpg, storage)
   expect(storage.save).toHaveBeenCalledTimes(2)
   expect(storage.remove).toHaveBeenCalledTimes(1)
 })
